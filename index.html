@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<meta name="description" content="Personal Batman OS — Arkham-inspired detective command interface">
+<link rel="manifest" href="manifest.webmanifest">
+<title>BATMAN OS V3</title>
+<style>
+:root{--bg:#080d16;--panel:#101a29;--panel2:#0b1421;--line:#26384e;--cyan:#54d8ee;--gold:#d7b56d;--text:#e7f0fb;--muted:#91a4bb;--red:#ef6c70}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3850 0,#080d16 55%);color:var(--text);font:15px system-ui,Arial,sans-serif;min-height:100vh}
+header{padding:18px 16px 12px;border-bottom:1px solid var(--line);background:#080d16dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px}.bat{width:42px;height:42px;border:1px solid var(--cyan);border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-size:24px;text-shadow:0 0 14px #54d8ee88}
+h1{font-size:18px;letter-spacing:3px;margin:0}.sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+.status{margin-left:auto;text-align:right;font-size:10px;color:var(--cyan);letter-spacing:1px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 12px 4px;scrollbar-width:none}nav button{white-space:nowrap;background:#101a29;border:1px solid var(--line);color:var(--muted);padding:9px 12px;border-radius:9px;font-weight:650}
+nav button.active{color:var(--cyan);border-color:var(--cyan);background:#102635}
+main{padding:14px;max-width:900px;margin:auto}.view{display:none}.view.active{display:block}
+.panel{background:linear-gradient(145deg,#111d2d,#0b1421);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 8px 28px #0003}
+h2{font-size:15px;letter-spacing:1.5px;margin:0 0 12px;color:var(--cyan)}h3{font-size:13px;margin:0 0 8px;color:var(--gold)}
+p{color:var(--muted);line-height:1.5;margin:7px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:#0b1523;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:92px}.tile b{display:block;margin:6px 0}.tile small{color:var(--muted)}
+button,.btn{cursor:pointer;background:#14263a;border:1px solid #36516b;color:var(--text);border-radius:9px;padding:10px 13px;font-weight:650}
+button.primary{background:#123342;border-color:var(--cyan);color:#bdf6ff}button.warn{border-color:#82595a;color:#ffb7b7}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{width:100%;background:#07111d;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;margin:5px 0 10px}
+textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.muted{color:var(--muted);font-size:12px}.out{background:#07111d;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;line-height:1.5;min-height:44px}
+video,canvas,img.preview{width:100%;max-height:360px;object-fit:contain;background:#03070c;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+#map{height:390px;border-radius:11px;border:1px solid var(--line);background:#0a1420;overflow:hidden}
+.leaflet-container{background:#0a1420!important}.leaflet-tile{filter:brightness(.62) invert(1) contrast(2) hue-rotate(180deg) saturate(.55) brightness(.8)}
+.leaflet-control-attribution{font-size:9px!important}.tag{display:inline-block;border:1px solid var(--line);padding:4px 7px;border-radius:99px;color:var(--cyan);font-size:10px;margin:2px}
+footer{text-align:center;color:#60758d;font-size:10px;padding:20px}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}main{padding:10px}.panel{padding:12px}#map{height:340px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="bat">🦇</div><div><h1>BATMAN OS <span style="color:var(--cyan)">V3</span></h1><div class="sub">GOTHAM PERSONAL COMMAND SYSTEM</div></div><div class="status" id="net">SYSTEM READY</div></div></header>
+<nav id="nav">
+<button class="active" data-view="home">COMMAND</button><button data-view="camera">CAMERA</button><button data-view="alfred">ALFRED</button><button data-view="voice">VOICE</button><button data-view="gps">GOTHAM GPS</button><button data-view="gadgets">GADGETS</button><button data-view="notes">CASE FILES</button><button data-view="settings">SETTINGS</button>
+</nav>
+<main>
+<section class="view active" id="home">
+<div class="panel"><h2>WELCOME BACK, DETECTIVE</h2><p>Personal command interface. Choose a system below.</p><div class="row"><span class="tag">LOCAL STORAGE</span><span class="tag">OFFLINE CORE</span><span class="tag">HYBRID ALFRED</span></div></div>
+<div class="grid">
+<div class="tile"><div>📷</div><b>Detective Camera</b><small>Capture and document visual evidence.</small></div>
+<div class="tile"><div>🧠</div><b>Alfred Brain</b><small>Offline helper + optional online AI bridge.</small></div>
+<div class="tile"><div>🎙️</div><b>Alfred Voice</b><small>Speak commands and hear replies.</small></div>
+<div class="tile"><div>🗺️</div><b>Gotham GPS</b><small>Live location, map and route lookup.</small></div>
+</div>
+<div class="panel" style="margin-top:13px"><h2>SYSTEM STATUS</h2><div id="homeStatus" class="out">Checking systems…</div></div>
+</section>
+
+<section class="view" id="camera">
+<div class="panel"><h2>01 / DETECTIVE CAMERA</h2><p>Use the live camera or choose a photo. Images stay on this device unless you deliberately send one to your configured AI service.</p>
+<div class="row"><button class="primary" id="startCam">START CAMERA</button><button id="takePhoto" disabled>CAPTURE FRAME</button><button class="warn" id="stopCam" disabled>STOP</button></div>
+<video id="video" autoplay playsinline muted></video><canvas id="canvas" hidden></canvas>
+<label class="muted">Or choose an existing photo</label><input type="file" id="photoFile" accept="image/*" capture="environment">
+<img id="photoPreview" class="preview" hidden alt="Selected evidence photo">
+<div class="row"><button id="saveEvidence" disabled>SAVE TO CASE FILES</button><button class="primary" id="analysePhoto" disabled>ANALYSE PHOTO</button></div>
+<div class="out" id="cameraResult">No image selected.</div>
+<p class="muted">AI image analysis needs an online AI bridge endpoint configured in Settings. Without it, this module captures and stores evidence but will not pretend to understand the image.</p></div>
+</section>
+
+<section class="view" id="alfred">
+<div class="panel"><h2>02 / ALFRED BRAIN</h2><p>Hybrid mode: local basic responses always work; online AI can be connected through your own secure backend.</p>
+<textarea id="ask" placeholder="Ask Alfred something…"></textarea><div class="row"><button class="primary" id="askAlfred">ASK ALFRED</button><button id="clearChat">CLEAR</button></div>
+<div class="out" id="alfredReply">ALFRED: Systems online. How may I assist?</div>
+<p class="muted" id="brainMode">Mode: Offline basic assistant</p></div>
+</section>
+
+<section class="view" id="voice">
+<div class="panel"><h2>03 / ALFRED VOICE</h2><p>Speech recognition availability depends on your browser and internet connection. Spoken replies use your device's speech engine.</p>
+<div class="row"><button class="primary" id="listen">🎙 START LISTENING</button><button id="stopListen">STOP LISTENING</button><button id="speakReply">READ LAST REPLY</button></div>
+<textarea id="spokenText" placeholder="Your recognized speech appears here…"></textarea>
+<div class="row"><button class="primary" id="sendSpoken">ASK ALFRED</button><button id="stopSpeech">STOP SPEECH</button></div>
+<div class="out" id="voiceStatus">Voice system standing by.</div></div>
+</section>
+
+<section class="view" id="gps">
+<div class="panel"><h2>04 / GOTHAM GPS</h2><p>Batman-style dark map. Location access requires permission; map tiles and route lookup require internet.</p>
+<div class="row"><button class="primary" id="locate">LOCATE ME</button><button id="clearRoute">CLEAR ROUTE</button></div>
+<div class="out" id="gpsStatus">Waiting for location permission.</div>
+<label class="muted">Destination</label><input id="destination" placeholder="e.g. Auckland Airport">
+<button class="primary" id="routeBtn">FIND ROUTE</button><div id="map"></div><div class="out" id="routeInfo">Map loads when online.</div>
+<p class="muted">Map data © OpenStreetMap contributors. Route estimates use a public routing service and may change.</p></div>
+</section>
+
+<section class="view" id="gadgets"><div class="panel"><h2>GADGET DATABASE</h2><div class="grid">
+<div class="tile">🦇<b>Batarang</b><small>Training prop concept. No real-world weapon instructions.</small></div>
+<div class="tile">🧲<b>Grapnel</b><small>Fictional traversal gadget reference.</small></div>
+<div class="tile">🔦<b>Bat-Lamp</b><small>Portable light / inspection tool.</small></div>
+<div class="tile">📡<b>Communicator</b><small>Voice and status interface.</small></div>
+<div class="tile">🛡️<b>Armour</b><small>Protective equipment reference.</small></div>
+<div class="tile">🧪<b>Evidence Kit</b><small>Safe documentation and observation.</small></div>
+</div></div></section>
+
+<section class="view" id="notes"><div class="panel"><h2>CASE FILES / LOCAL NOTES</h2><input id="noteTitle" placeholder="Case title"><textarea id="noteBody" placeholder="Record observations, clues or notes…"></textarea><button class="primary" id="saveNote">SAVE CASE</button><div id="notesList" style="margin-top:12px"></div><div class="row"><button id="exportData">EXPORT BACKUP</button><button id="importBtn">IMPORT BACKUP</button><input id="importFile" type="file" accept="application/json" hidden></div></div></section>
+
+<section class="view" id="settings"><div class="panel"><h2>SYSTEM SETTINGS</h2>
+<p>Online AI is optional. For safety, do not paste a private API key into this public webpage. Configure a secure backend you control that accepts the JSON format described in README.</p>
+<label class="muted">Secure AI bridge URL (optional)</label><input id="aiEndpoint" type="url" placeholder="https://your-secure-server.example/api/alfred">
+<button class="primary" id="saveSettings">SAVE SETTINGS</button><div class="out" id="settingsStatus">No online AI bridge configured.</div>
+<p class="muted">The offline Alfred can answer basic built-in questions. A real general-purpose AI brain requires a connected AI service.</p></div>
+<div class="panel"><h2>DATA & PRIVACY</h2><p>Notes and saved evidence metadata are stored in this browser's local storage. Clearing browser data may erase them. Export a backup periodically.</p><button class="warn" id="wipeData">DELETE LOCAL DATA</button></div></section>
+</main>
+<footer>BATMAN OS V3.0 • PERSONAL PROJECT • NOT AN EMERGENCY OR SECURITY SERVICE</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let lastReply="Systems online. How may I assist?", stream=null, currentPhoto=null, map=null, marker=null, userPoint=null, routeLayer=null;
+function setView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='gps')setTimeout(initMap,100)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function online(){return navigator.onLine}
+function status(){ $('net').textContent=online()?'NETWORK ONLINE':'OFFLINE MODE';$('homeStatus').textContent=`Network: ${online()?'online':'offline'}\nCamera: ${navigator.mediaDevices?.getUserMedia?'available':'not supported'}\nSpeech output: ${'speechSynthesis' in window?'available':'not supported'}\nLocation: ${navigator.geolocation?'available':'not supported'}\nAlfred: ${$('aiEndpoint').value?'online bridge configured':'offline basic mode'}`;}
+window.addEventListener('online',status);window.addEventListener('offline',status);
+const builtin=(q)=>{let s=q.toLowerCase();if(/hello|hi|hey/.test(s))return"Good day. Alfred systems are at your service.";if(/time|date/.test(s))return`Your device time is ${new Date().toLocaleString()}.`;if(/math|calculate|what is \d/.test(s)){let m=s.match(/(-?\d+(?:\.\d+)?)\s*([+*/-])\s*(-?\d+(?:\.\d+)?)/);if(m){let a=+m[1],b=+m[3],r=m[2]==='+'?a+b:m[2]==='-'?a-b:m[2]==='*'?a*b:a/b;return`The result is ${r}.`;}return"I can help with simple arithmetic. Write a calculation like 18 × 7."; }if(/gadget/.test(s))return"The gadget database contains fictional Batman-inspired equipment references. Select Gadgets to inspect it.";if(/camera|photo|picture/.test(s))return"Open Detective Camera to capture a photo. Image understanding requires a configured online AI bridge.";if(/gps|location|route|map/.test(s))return"Open Gotham GPS, allow location access, then enter a destination to request a route.";if(/who are you|your name/.test(s))return"I am Alfred, your local Batman OS assistant. My offline knowledge is limited.";if(/help/.test(s))return"I can help with basic questions, arithmetic, notes, camera capture, voice controls and GPS navigation. Online AI requires a secure bridge.";return"I can handle basic built-in commands while offline, but I don't have a full language model installed on this phone. Connect a secure AI bridge in Settings for broader answers."};
+async function askAlfred(q){if(!q.trim())return;let endpoint=$('aiEndpoint').value.trim();$('alfredReply').textContent="ALFRED: Processing…";try{if(endpoint&&online()){let r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});if(!r.ok)throw Error('AI bridge returned '+r.status);let data=await r.json();lastReply=data.reply||data.answer||"The AI bridge returned no reply."; }else lastReply=builtin(q);}catch(e){lastReply=builtin(q)+"\n\n[Online AI unavailable: "+e.message+"]";}$('alfredReply').textContent="ALFRED: "+lastReply;$('brainMode').textContent=endpoint&&online()?'Mode: Online AI bridge (fallback available)':'Mode: Offline basic assistant';return lastReply}
+$('askAlfred').onclick=()=>askAlfred($('ask').value);$('clearChat').onclick=()=>{$('ask').value='';$('alfredReply').textContent='ALFRED: Ready.'};
+$('startCam').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera API unavailable. Use photo upload instead.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;$('takePhoto').disabled=false;$('stopCam').disabled=false;$('cameraResult').textContent='Camera active.';}catch(e){$('cameraResult').textContent='Camera unavailable: '+e.message+' Try opening this app over HTTPS.'}};
+$('stopCam').onclick=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('takePhoto').disabled=true;$('stopCam').disabled=true};
+function showPhoto(blob){currentPhoto=blob;$('photoPreview').src=URL.createObjectURL(blob);$('photoPreview').hidden=false;$('saveEvidence').disabled=false;$('analysePhoto').disabled=false;$('cameraResult').textContent='Image ready. Save it or send it to your configured AI bridge.'}
+$('takePhoto').onclick=()=>{let v=$('video'),c=$('canvas');if(!v.videoWidth)return;$('canvas').width=v.videoWidth;$('canvas').height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(showPhoto,'image/jpeg',.88)};
+$('photoFile').onchange=e=>{let f=e.target.files[0];if(f)showPhoto(f)};
+$('saveEvidence').onclick=async()=>{if(!currentPhoto)return;let reader=new FileReader();reader.onload=()=>{let items=get('batmanEvidence',[]);items.unshift({name:'Evidence '+new Date().toLocaleString(),data:reader.result});put('batmanEvidence',items.slice(0,8));$('cameraResult').textContent='Evidence saved locally. Open Case Files to export a backup.'};reader.readAsDataURL(currentPhoto)};
+$('analysePhoto').onclick=async()=>{let endpoint=$('aiEndpoint').value.trim();if(!endpoint||!online()){$('cameraResult').textContent='No AI analysis performed. Configure a secure online AI bridge in Settings and connect to the internet. The photo remains on your device.';return;}let reader=new FileReader();reader.onload=async()=>{try{let r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Describe this image and list only clearly visible details. Do not guess identities or infer wrongdoing.',image:reader.result})});if(!r.ok)throw Error('Service error '+r.status);let d=await r.json();$('cameraResult').textContent=d.reply||d.answer||'No analysis returned.';}catch(e){$('cameraResult').textContent='Analysis failed: '+e.message}};reader.readAsDataURL(currentPhoto)};
+let recognition=null;const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('listen').onclick=()=>{if(!SpeechRecognition){$('voiceStatus').textContent='Speech recognition is not supported in this browser. Try Chrome or type your question.';return;}recognition=new SpeechRecognition();recognition.lang='en-NZ';recognition.interimResults=false;recognition.onresult=e=>{$('spokenText').value=e.results[0][0].transcript;$('voiceStatus').textContent='Speech captured.'};recognition.onerror=e=>$('voiceStatus').textContent='Voice error: '+e.error;recognition.onend=()=>{};recognition.start();$('voiceStatus').textContent='Listening…'};
+$('stopListen').onclick=()=>recognition?.stop();$('sendSpoken').onclick=async()=>{let r=await askAlfred($('spokenText').value);$('voiceStatus').textContent=r||'No response.';speak(r)};
+function speak(t){if(!('speechSynthesis'in window)){ $('voiceStatus').textContent='Speech output unavailable.';return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t||lastReply);u.lang='en-GB';u.rate=.92;speechSynthesis.speak(u)}
+$('speakReply').onclick=()=>speak(lastReply);$('stopSpeech').onclick=()=>speechSynthesis?.cancel();
+function initMap(){if(map||!window.L){$('gpsStatus').textContent='Map library unavailable. Check internet connection.';return;}map=L.map('map',{zoomControl:true}).setView([-36.8485,174.7633],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
+$('locate').onclick=()=>{if(!navigator.geolocation){$('gpsStatus').textContent='Location is not supported.';return;}$('gpsStatus').textContent='Requesting location permission…';navigator.geolocation.getCurrentPosition(p=>{userPoint=[p.coords.latitude,p.coords.longitude];initMap();if(!map)return;map.setView(userPoint,15);if(marker)marker.remove();marker=L.marker(userPoint).addTo(map).bindPopup('YOUR LOCATION').openPopup();$('gpsStatus').textContent=`Location acquired. Accuracy: about ${Math.round(p.coords.accuracy)} metres.`},e=>$('gpsStatus').textContent='Location error: '+e.message,{enableHighAccuracy:true,timeout:15000,maximumAge:10000})};
+$('routeBtn').onclick=async()=>{let dest=$('destination').value.trim();if(!dest){$('routeInfo').textContent='Enter a destination first.';return;}if(!userPoint){$('routeInfo').textContent='Tap LOCATE ME first.';return;}try{$('routeInfo').textContent='Finding destination…';let g=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(dest));let places=await g.json();if(!places.length)throw Error('Destination not found');let end=[+places[0].lat,+places[0].lon];let rr=await fetch(`https://router.project-osrm.org/route/v1/driving/${userPoint[1]},${userPoint[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`);let data=await rr.json();if(data.code!=='Ok')throw Error('No route found');if(routeLayer)routeLayer.remove();routeLayer=L.geoJSON(data.routes[0].geometry,{style:{color:'#54d8ee',weight:5,opacity:.9}}).addTo(map);map.fitBounds(routeLayer.getBounds(),{padding:[20,20]});let r=data.routes[0];$('routeInfo').textContent=`Destination: ${places[0].display_name}\\nDistance: ${(r.distance/1000).toFixed(1)} km\\nEstimated driving time: ${Math.round(r.duration/60)} min\\nRoute is an estimate; follow local road signs.`;}catch(e){$('routeInfo').textContent='Route lookup failed: '+e.message+' (Internet required).'}};
+$('clearRoute').onclick=()=>{if(routeLayer)routeLayer.remove();$('routeInfo').textContent='Route cleared.'};
+function renderNotes(){let n=get('batmanNotes',[]);$('notesList').innerHTML=n.map((x,i)=>`<div class="panel"><h3>${escapeHtml(x.title)}</h3><p>${escapeHtml(x.body)}</p><small class="muted">${escapeHtml(x.date)}</small><button class="warn" data-del="${i}">DELETE</button></div>`).join('')||'<p>No case files saved yet.</p>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{let a=get('batmanNotes',[]);a.splice(+b.dataset.del,1);put('batmanNotes',a);renderNotes()})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('saveNote').onclick=()=>{let title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body)return;let n=get('batmanNotes',[]);n.unshift({title:title||'Untitled case',body,date:new Date().toLocaleString()});put('batmanNotes',n);$('noteTitle').value='';$('noteBody').value='';renderNotes()};
+$('exportData').onclick=()=>{let data={notes:get('batmanNotes',[]),evidence:get('batmanEvidence',[])};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='batman-os-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());put('batmanNotes',d.notes||[]);put('batmanEvidence',d.evidence||[]);renderNotes();alert('Backup imported.')}catch{alert('Invalid backup file.')}};
+$('saveSettings').onclick=()=>{localStorage.setItem('batmanAIEndpoint',$('aiEndpoint').value.trim());$('settingsStatus').textContent=$('aiEndpoint').value.trim()?'AI bridge URL saved.':'No online AI bridge configured.';status()};
+$('wipeData').onclick=()=>{if(confirm('Delete all Batman OS notes, evidence and settings from this browser?')){['batmanNotes','batmanEvidence','batmanAIEndpoint'].forEach(k=>localStorage.removeItem(k));$('aiEndpoint').value='';renderNotes();status();$('settingsStatus').textContent='Local data cleared.'}};
+$('aiEndpoint').value=localStorage.getItem('batmanAIEndpoint')||'';renderNotes();status();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
